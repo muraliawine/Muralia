@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<!--
+  SERVIZI MURALIA – contenitore per installare l'app sul telefono.
+  UNICA COSA DA CAMBIARE: incolla qui sotto, tra gli apici, il link dell'app web
+  di Google Apps Script che finisce con /exec
+-->
+<script>const APP_URL = 'https://script.google.com/macros/s/AKfycbz7ThTe8Fhye4ZYfnq2GPQwC-5LJJ6geA_nFc35BSjh2onbb1EdN3o5ifYjp16DK4Wh/exec';</script>
+
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Servizi Muralia</title>
+<meta name="theme-color" content="#520a33">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Muralia">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+  html,body{margin:0;height:100%;background:#520a33;overflow:hidden;font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+  #wrap{position:fixed;inset:0;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);background:#520a33}
+  iframe{width:100%;height:100%;border:0;display:block;background:#f6f3ec}
+  #splash{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;color:#fff;background:#520a33;transition:opacity .4s;z-index:2;text-align:center;padding:24px}
+  #splash img{width:96px;height:96px;border-radius:22px;box-shadow:0 6px 24px rgba(0,0,0,.3)}
+  #splash b{font-size:22px}
+  #splash small{opacity:.8;font-size:14px;max-width:320px;line-height:1.4}
+  #splash button{background:#fff;color:#520a33;border:0;border-radius:10px;padding:12px 20px;font-size:16px;font-weight:700}
+  .hide{opacity:0;pointer-events:none}
+</style>
+</head>
+<body>
+<div id="wrap"></div>
+<div id="splash">
+  <img src="icon-192.png" alt="">
+  <b>Servizi Muralia</b>
+  <small id="msg">Caricamento…</small>
+</div>
+<script>
+(function () {
+  const splash = document.getElementById('splash'), msg = document.getElementById('msg');
+
+  function errore(t, retry) {
+    msg.innerHTML = t + (retry ? '<br><br><button onclick="location.reload()">Riprova</button>' : '');
+    splash.classList.remove('hide');
+  }
+
+  if (!/^https:\/\/script\.google\.com\/.+\/exec/.test(APP_URL)) {
+    errore('Manca il link dell’app: apri index.html e incolla in APP_URL il link di Apps Script che finisce con /exec.');
+    return;
+  }
+  if (!navigator.onLine) {
+    errore('Sei offline. Serve la connessione internet per usare l’app.', true);
+    return;
+  }
+
+  const f = document.createElement('iframe');
+  f.src = APP_URL;
+  f.allow = 'camera; clipboard-write';
+  f.onload = () => setTimeout(() => splash.classList.add('hide'), 300);
+  document.getElementById('wrap').appendChild(f);
+  setTimeout(() => { if (!splash.classList.contains('hide')) msg.textContent = 'Connessione lenta, ancora un momento…'; }, 8000);
+
+  window.addEventListener('offline', () => errore('Connessione persa.', true));
+
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+})();
+</script>
+</body>
+</html>
